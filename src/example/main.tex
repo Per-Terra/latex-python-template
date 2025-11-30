@@ -1,0 +1,219 @@
+\documentclass{jlreq}
+
+\usepackage{graphicx}
+\usepackage{pgf}
+\usepackage{booktabs}
+\usepackage{minted}
+\usepackage{hyperref}
+
+% matplotlibのPGF出力用の設定
+\def\mathdefault#1{#1}
+
+\title{LaTeX + Python 統合例}
+\author{per\_terra}
+\date{2025年11月29日}
+
+\setminted{
+  frame=single
+}
+
+\hypersetup{
+  pdftitle={LaTeX + Python 統合例},
+  pdfauthor={per\_terra}
+}
+
+\begin{document}
+
+\maketitle
+
+\section{はじめに}
+
+このドキュメントは，Lua\LaTeX{}を用いたLaTeX文書と
+Pythonスクリプトによる図表生成を統合する例である．
+\texttt{matplotlib}で生成したグラフをPGF形式で保存し，
+LaTeX文書に組み込む方法を示す．
+
+\section{図の生成と読み込み}
+
+図~\ref{fig:sine}は，正弦関数のグラフである．
+Pythonスクリプト\texttt{scripts/generate\_figures.py}を実行することで，
+PGF形式の図が\texttt{figures/sine\_wave.pgf}に生成される．
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/sine_wave.pgf}
+  \caption{正弦関数のグラフ}
+  \label{fig:sine}
+\end{figure}
+
+\subsection{Pythonによる図の生成}
+
+図を生成するスクリプト\texttt{scripts/generate\_figures.py}の構成を説明する．
+
+まず，必要なライブラリをインポートする．
+
+\inputminted[linenos,firstline=1,lastline=5]{python}{scripts/generate_figures.py}
+
+次に，matplotlibのPGF出力設定を行う．
+
+\inputminted[linenos,firstline=7,lastline=17]{python}{scripts/generate_figures.py}
+
+パスを設定し，ディレクトリを作成する．
+
+\inputminted[linenos,firstline=19,lastline=25]{python}{scripts/generate_figures.py}
+
+LaTeX文書の幅に合わせて図のサイズを計算するための定数を定義する．
+
+\inputminted[linenos,firstline=28,lastline=30]{python}{scripts/generate_figures.py}
+
+最後に，正弦関数のグラフを作成し，図のサイズを設定してPGF形式で保存する．
+
+\inputminted[linenos,firstline=32,lastline=50]{python}{scripts/generate_figures.py}
+
+\subsubsection*{\textbackslash linewidthの取得方法}
+
+LaTeX文書の\verb|\linewidth|値は，組版設定やクラスに依存して決まる．
+手元の環境で実際の値を確認するには，本文中の適当な位置で
+次のコマンドを一度だけ書いてコンパイルし，ログやPDF上の出力を参照する．
+
+\begin{minted}{latex}
+\the\linewidth
+\end{minted}
+
+得られた値（ポイント数）を，Python側の
+\verb|LATEX_LINEWIDTH_PT| に反映させることで，
+図の幅を文書の\verb|\linewidth|に対して一定割合（例では75\%）に
+合わせて出力できる．クラスや版面設定を変更した場合などにこの値を更新する．
+
+\subsection{LaTeXでの図の読み込み}
+
+生成した図をLaTeX文書に組み込むには，まずプリアンブルで必要なパッケージを読み込む．
+
+\begin{minted}{latex}
+\usepackage{graphicx}
+\usepackage{pgf}
+
+% matplotlibのPGF出力用の設定
+\def\mathdefault#1{#1}
+\end{minted}
+
+次に，\verb|\input|コマンドを使用してPGFファイルを読み込む．
+図番号と相互参照のために\verb|\label|を設定する．
+
+\begin{minted}{latex}
+\begin{figure}[htbp]
+  \centering
+  \input{figures/sine_wave.pgf}
+  \caption{正弦関数のグラフ}
+  \label{fig:sine}
+\end{figure}
+\end{minted}
+
+配置オプション\verb|[htbp]|は，ここ（here），ページ上部（top），
+ページ下部（bottom），専用ページ（page）の順で配置を試みる．
+
+本文中で図を参照するには\verb|\ref|コマンドを使用する．
+
+\begin{minted}{latex}
+図~\ref{fig:sine}は，正弦関数のグラフである．
+\end{minted}
+
+\section{表の生成と読み込み}
+
+表~\ref{tab:data}は，NumPy配列から生成したデータを整形した例である．
+Pythonスクリプト\texttt{scripts/generate\_table.py}を実行することで，
+LaTeX形式で\texttt{tables/data\_table.tex}に保存される．
+
+\begin{table}[htbp]
+  \centering
+  \caption{三角関数の値}
+  \label{tab:data}
+  \input{tables/data_table.tex}
+\end{table}
+
+\subsection{Pythonによる表の生成}
+
+NumPy配列から計算したデータをPandasで整形し，LaTeX形式で保存する．
+
+\inputminted[linenos]{python}{scripts/generate_table.py}
+
+\subsection{LaTeXでの表の読み込み}
+
+生成した表をLaTeX文書に組み込むには，まずプリアンブルで必要なパッケージを読み込む．
+
+\begin{minted}{latex}
+\usepackage{booktabs}
+\end{minted}
+
+次に，図と同様に\verb|\input|コマンドで表を読み込む．
+
+\begin{minted}{latex}
+\begin{table}[htbp]
+  \centering
+  \caption{三角関数の値}
+  \label{tab:data}
+  \input{tables/data_table.tex}
+\end{table}
+\end{minted}
+
+本文中で表を参照するには\verb|\ref|コマンドを使用する．
+
+\begin{minted}{latex}
+表~\ref{tab:data}に三角関数の値を示す．
+\end{minted}
+
+\section{ビルドプロセスの自動化}
+
+図表の生成とLaTeX文書のコンパイルを一括で行うため，
+\texttt{Makefile}を用意している．
+
+\subsection{Makefileの使用方法}
+
+もっとも簡単な方法は，\texttt{make}コマンドを実行することである．
+これにより，図の生成，表の生成，LaTeX文書のコンパイルが順に実行される．
+
+\begin{minted}{bash}
+make
+\end{minted}
+
+個別のタスクを実行できる．
+
+\begin{minted}{bash}
+make figures  # 図のみ生成
+make tables   # 表のみ生成
+make pdf      # 図・表生成後にLaTeXをコンパイル
+make clean    # 生成ファイルをクリーンアップ
+\end{minted}
+
+\subsection{手動でスクリプトを実行する場合}
+
+Makefileを使わずに手動で実行する場合は，以下のコマンドを実行する．
+
+\begin{minted}{bash}
+# 図の生成
+uv run scripts/generate_figures.py
+
+# 表の生成
+uv run scripts/generate_table.py
+
+# LaTeX文書のコンパイル
+latexmk -synctex=1 -interaction=nonstopmode -file-line-error -lualatex main.tex
+\end{minted}
+
+\section{まとめ}
+
+この例では，以下の内容を示した．
+
+\begin{itemize}
+  \item LaTeX文書の基本構造（\texttt{jlreq}クラス使用）
+  \item \texttt{matplotlib}でのPGF形式の図の生成
+  \item \texttt{pandas}によるLaTeX形式の表の生成
+  \item \texttt{\textbackslash input}コマンドでの図表の読み込み
+  \item \texttt{minted}パッケージでのコードハイライト
+  \item \texttt{Makefile}を用いたビルドプロセスの自動化
+\end{itemize}
+
+通常のビルドには\texttt{make}コマンドを使用することで，
+図表の生成からLaTeX文書のコンパイルまでを一括で実行できる．
+
+\end{document}

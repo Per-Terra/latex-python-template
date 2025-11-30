@@ -22,9 +22,12 @@ src/
 │   ├── introduction.tex
 │   ├── methodology.tex
 │   └── conclusion.tex
-├── figures/             # 図表
-└── scripts/             # Pythonスクリプト（グラフ生成など）
-    └── plot_data.py
+├── figures/             # 図
+├── tables/              # 表
+├── scripts/             # Pythonスクリプト（グラフ生成など）
+│   ├── generate_figures.py
+│   └── generate_table.py
+└── Makefile             # ビルド自動化
 ```
 
 #### パターン2：複数文書の場合
@@ -44,7 +47,25 @@ src/
 
 ### LaTeX文書のビルド
 
-#### VS Code内でのビルド（推奨）
+#### Makefileを使用したビルド（推奨）
+
+Pythonスクリプトでの図表生成とLaTeX文書のコンパイルを一括で行う．
+
+```bash
+cd src/example  # または文書があるディレクトリ
+make            # 図・表の生成後、PDFをビルド
+```
+
+個別のタスクを実行できる．
+
+```bash
+make figures  # 図のみ生成
+make tables   # 表のみ生成
+make pdf      # 図・表生成後にLaTeXをコンパイル
+make clean    # 生成ファイルをクリーンアップ
+```
+
+#### VS Code内でのビルド
 
 1. `.tex`ファイルを開く
 2. `Ctrl+Alt+B`（Windows/Linux）または`Cmd+Alt+B`（Mac）でビルド
@@ -119,7 +140,13 @@ VS Code内：
 <!-- textlint-enable -->
 
 ```bash
-uv run scripts/plot_data.py
+# 個別に実行する場合
+uv run scripts/generate_figures.py
+uv run scripts/generate_table.py
+
+# Makefileを使用する場合（推奨）
+make figures
+make tables
 ```
 
 #### 依存関係の更新
