@@ -233,8 +233,8 @@ corepack up
 - [preset-ja-technical-writing](https://github.com/textlint-ja/textlint-rule-preset-ja-technical-writing)：技術文書向けのtextlintルールプリセット
   - [sentence-length](https://github.com/textlint-rule/textlint-rule-sentence-length)：1文の長さは100文字以下
   - [max-comma](https://github.com/textlint-rule/textlint-rule-max-comma)：カンマは1文中に3つまで
+  - [max-kanji-continuous-len](https://github.com/textlint-ja/textlint-rule-max-kanji-continuous-len)：連続できる最大の漢字長は6文字まで
   - [max-ten](https://github.com/textlint-ja/textlint-rule-max-ten)：読点は1文中に3つまで
-  - [kanji-continuous-len](https://github.com/textlint-ja/textlint-rule-max-kanji-continuous-len)：連続できる最大の漢字長は6文字まで
   - [arabic-kanji-numbers](https://github.com/textlint-ja/textlint-rule-preset-JTF-style)：漢数字と算用数字を使い分ける
   - [no-mix-dearu-desumasu](https://github.com/textlint-ja/textlint-rule-no-mix-dearu-desumasu)：<!-- textlint-disable -->~~「ですます調」、「である調」を統一~~<!-- textlint-enable -->
     - 「である調」に統一するように変更済み
