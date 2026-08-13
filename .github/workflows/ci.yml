@@ -1,0 +1,113 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Install Node.js dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint LaTeX documents (textlint)
+        run: pnpm exec textlint "src/**/*.tex"
+
+      - name: Check formatting (dprint)
+        run: pnpm exec dprint check
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.0.0
+        with:
+          enable-cache: true
+
+      - name: Lint Python scripts (ruff)
+        run: uv run ruff check src
+
+  build:
+    runs-on: ubuntu-latest
+    container: paperist/texlive-ja:latest
+    steps:
+      - name: Install system packages
+        # ca-certificates, curl : uvのインストールに必要
+        # git                   : actions/checkoutに必要
+        # locales               : en_US.UTF-8ロケール生成に必要
+        # make                  : src/*/Makefileの実行に必要
+        # python3-pygments      : minted (LaTeX) でのシンタックスハイライトに必要
+        run: |
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates \
+            curl \
+            git \
+            locales \
+            make \
+            python3-pygments
+          apt-get clean
+          rm -rf /var/lib/apt/lists/*
+
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Generate en_US.UTF-8 locale
+        # matplotlibのpgfバックエンドに必要（.devcontainer/Dockerfile参照）
+        run: |
+          sed -i 's/# en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen
+          dpkg-reconfigure locales
+
+      - name: Install TeX Live packages
+        # chktex, latexindent, pgf を追加インストール（.devcontainer/Dockerfile参照）
+        # ベースイメージのTeX LiveバージョンとCTANの現行リポジトリが一致しない場合、
+        # tlmgrがバージョン不一致で失敗するためhistoricリポジトリにフォールバックする
+        run: |
+          set -e
+          if ! tlmgr update --self; then
+            echo "デフォルトのtlmgrリポジトリがベースイメージのTeX Liveバージョンと一致しないため、historicリポジトリに切り替える"
+            TL_YEAR="$(tlmgr --version | sed -n 's/.*TeX Live \([0-9]\{4\}\).*/\1/p' | head -n1)"
+            TL_YEAR="${TL_YEAR:-$(date +%Y)}"
+            tlmgr option repository "https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/${TL_YEAR}/tlnet-final"
+            tlmgr update --self
+          fi
+          tlmgr install chktex latexindent pgf
+
+      - name: Install uv
+        run: |
+          curl -fsSL https://astral.sh/uv/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Build documents
+        # src/直下の各ディレクトリのうち、Makefileがあるものすべてをビルド対象にする
+        env:
+          LC_ALL: en_US.UTF-8
+          LANG: en_US.UTF-8
+        run: |
+          set -e
+          for dir in src/*/; do
+            if [ -f "${dir}Makefile" ]; then
+              echo "::group::Building ${dir}"
+              make -C "${dir}"
+              echo "::endgroup::"
+            fi
+          done
+
+      - name: Upload PDF artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: pdfs
+          path: src/*/*.pdf
+          retention-days: 7
+          if-no-files-found: error

@@ -1,6 +1,6 @@
 {
   "private": true,
-  "packageManager": "pnpm@10.24.0+sha512.01ff8ae71b4419903b65c60fb2dc9d34cf8bb6e06d03bde112ef38f7a34d6904c424ba66bea5cdcf12890230bf39f9580473140ed9c946fef328b6e5238a345a",
+  "packageManager": "pnpm@11.21.0+sha512.521705bce689924eac72f5a3587122f362689ef6571e55ba80076fd637c11132ecffada26fad4ea79c485bfddbfd3d5a2a5b05805a77e893de71ec8a6cca3bb1",
   "scripts": {
     "prepare": "husky"
   },
@@ -8,12 +8,12 @@
     "@textlint-ja/textlint-rule-no-dropping-i": "^3.0.0",
     "@textlint-ja/textlint-rule-no-insert-dropping-sa": "^2.0.1",
     "@textlint-ja/textlint-rule-no-insert-re": "^1.0.2",
-    "@textlint-ja/textlint-rule-preset-ai-writing": "^1.6.1",
-    "dprint": "^0.50.2",
+    "@textlint-ja/textlint-rule-preset-ai-writing": "^1.7.0",
+    "dprint": "^0.55.2",
     "husky": "^9.1.7",
-    "lint-staged": "^16.2.7",
-    "textlint": "^15.4.0",
-    "textlint-filter-rule-comments": "^1.2.2",
+    "lint-staged": "^17.3.0",
+    "textlint": "^15.8.0",
+    "textlint-filter-rule-comments": "^1.3.0",
     "textlint-plugin-latex2e": "^1.2.1",
     "textlint-rule-doubled-spaces": "^1.0.2",
     "textlint-rule-ja-no-orthographic-variants": "^2.0.0",
@@ -22,7 +22,7 @@
     "textlint-rule-no-mixed-zenkaku-and-hankaku-alphabet": "^1.0.1",
     "textlint-rule-prefer-tari-tari": "^1.0.3",
     "textlint-rule-preset-ja-engineering-paper": "^1.0.4",
-    "textlint-rule-preset-ja-spacing": "^2.4.3",
+    "textlint-rule-preset-ja-spacing": "^3.0.3",
     "textlint-rule-preset-ja-technical-writing": "^12.0.2",
     "textlint-rule-preset-jtf-style": "^3.0.3",
     "textlint-rule-terminology": "^5.2.16"

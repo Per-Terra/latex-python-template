@@ -309,6 +309,24 @@ corepack up
 - [Git](https://git-scm.com/)：バージョン管理ツール
   - GitLens：VS Code拡張機能（[eamodio.gitlens](https://marketplace.visualstudio.com/items?itemName=eamodio.gitlens)）
 
+## CI
+
+GitHub Actionsでlintとビルドを自動化している（`.github/workflows/ci.yml`）．\
+`main`ブランチへのpushとPull Requestの両方でワークフローが実行される．
+
+### lintジョブ
+
+`pnpm install`後，以下を検証する．
+
+- textlintによる`.tex`ファイルの校正
+- dprintによるフォーマットチェック
+- Ruffによる`.py`ファイルのリント
+
+### buildジョブ
+
+`paperist/texlive-ja:latest`コンテナ上で，`src/`直下の各ディレクトリのうちMakefileがあるものをすべて`make`でビルドする．\
+生成されたPDFはアーティファクト（`pdfs`）として保存される．
+
 ## ライセンス
 
 このテンプレートは [Unlicense](https://unlicense.org/) の下で公開されている．\
