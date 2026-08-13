@@ -45,6 +45,7 @@ jobs:
         # ca-certificates, curl : uvのインストールに必要
         # git                   : actions/checkoutに必要
         # locales               : en_US.UTF-8ロケール生成に必要
+        # make                  : src/*/Makefileの実行に必要
         # python3-pygments      : minted (LaTeX) でのシンタックスハイライトに必要
         run: |
           export DEBIAN_FRONTEND=noninteractive
@@ -54,6 +55,7 @@ jobs:
             curl \
             git \
             locales \
+            make \
             python3-pygments
           apt-get clean
           rm -rf /var/lib/apt/lists/*
